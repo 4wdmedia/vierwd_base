@@ -10,11 +10,9 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Process\Process;
-use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Utility\ArrayUtility;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 #[AsCommand(
 	name: 'vierwd:publish',
@@ -48,16 +46,16 @@ class PublishCommand extends Command {
 		$prettyServerPath = preg_replace('/^([^:]*@[^:]*:)(.*)$/', '$1<options=bold>$2</>', $basePath) . '/packages/' . $extensionName . '/Resources/';
 		$output->writeln(sprintf('<info>Publishing to %s</info>', $prettyServerPath));
 
-		$config = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get('vierwd_base');
-		assert(is_array($config));
-		$sshArguments = $config['ssh']['arguments'] ?? '';
-		if ($sshArguments) {
+		$sshArguments = [];
+		if (substr_count($basePath, ':') === 2) {
+			// @phpcs:ignore SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable
+			[$domain, $port, $path] = explode(':', $basePath);
+			$serverPath = str_replace(':' . $port . ':', ':', $serverPath);
+			// Port is part of the server
 			$sshArguments = [
 				'-e',
-				'ssh ' . $sshArguments,
+				'ssh -p ' . $port,
 			];
-		} else {
-			$sshArguments = [];
 		}
 
 		$command = array_filter(array_merge([

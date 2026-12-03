@@ -46,6 +46,18 @@ class RsyncCommand extends Command {
 			return Command::FAILURE;
 		}
 
+		$sshArguments = [];
+		if (substr_count($serverPath, ':') === 2) {
+			// @phpcs:ignore SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable
+			[$domain, $port, $path] = explode(':', $serverPath);
+			$serverPath = str_replace(':' . $port . ':', ':', $serverPath);
+			// Port is part of the server
+			$sshArguments = [
+				'-e',
+				'ssh -p ' . $port,
+			];
+		}
+
 		$folders = $this->getRsyncFolders();
 		if (!$folders) {
 			$output->writeln('<error>No folders configured for rsync</error>');
@@ -56,16 +68,6 @@ class RsyncCommand extends Command {
 		$excludeFrom = '';
 		if (file_exists(Environment::getProjectPath() . '/rsync-excludes.txt')) {
 			$excludeFrom = '--exclude-from=rsync-excludes.txt';
-		}
-
-		$sshArguments = $config['ssh']['arguments'] ?? '';
-		if ($sshArguments) {
-			$sshArguments = [
-				'-e',
-				'ssh ' . $sshArguments,
-			];
-		} else {
-			$sshArguments = [];
 		}
 
 		$command = array_filter(array_merge([

@@ -20,9 +20,6 @@ ssh {
 	# cat=SSH; type=string; label=SSH Host
 	liveHost = 4wdmedia.de
 
-	# cat=SSH; type=string; label=Weitere SSH Parameter
-	arguments =
-
 	# cat=SSH; type=string; label=Pfad auf dem Server
 	serverPath = ~/kundenbereich/
 }
