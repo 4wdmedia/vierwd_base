@@ -36,7 +36,7 @@ class TypolinkIcons {
 		}
 
 		$firstWord = $remaining = '';
-		$linkText = $linkResult->getLinkText();
+		$linkText = $linkResult->getLinkText() ?: '';
 		if ($linkText) {
 			$matches = [];
 			if (preg_match('/^(\s*\w.*?)(\b.*)$/u', $linkText, $matches)) {
