@@ -48,7 +48,14 @@ class KbImportCommand extends BaseDatabaseCommand {
 			$output->writeln('<error>' . $e->getMessage() . '</error>');
 			return Command::FAILURE;
 		}
-		[$host, $serverPath] = explode(':', $serverPath);
+		$portArgument = '';
+		if (substr_count($serverPath, ':') === 2) {
+			// @phpcs:ignore SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable
+			[$host, $port, $serverPath] = explode(':', $serverPath);
+			$portArgument = '-p ' . $port;
+		} else {
+			[$host, $serverPath] = explode(':', $serverPath);
+		}
 
 		$this->ensureMysqlConfigExists();
 
@@ -78,7 +85,7 @@ class KbImportCommand extends BaseDatabaseCommand {
 		$command = [
 			'ssh',
 			'-C',
-			$config['ssh']['arguments'],
+			$portArgument,
 			$host,
 			$remoteMysqlProcess->getCommandLine(),
 		];
