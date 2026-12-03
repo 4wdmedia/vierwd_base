@@ -82,7 +82,6 @@ class LinkUtility {
 			}
 
 			$pathData = parse_url($link);
-			assert(is_array($pathData));
 			$isVideo = !$isDownload && $pathData && in_array($pathData['host'] ?? null, ['www.youtube.com', 'vimeo.com', 'youtu.be', 'www.youtube-nocookie.com']);
 
 			if ($isVideo) {
